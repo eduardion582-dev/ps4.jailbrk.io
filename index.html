@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoldHEN PS4 Interface</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ background:radial-gradient(ellipse at center,#073b18,#001608 60%,#000);
+ color:#39ff70;font-family:Arial,sans-serif;
+ display:flex;justify-content:center;align-items:center;
+ overflow:hidden;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(transparent 0 3px,#00ff0008 4px);
+}
+#intro{
+ position:fixed;inset:0;background:#000;z-index:20;
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ animation:fadeOut 1s ease 4.5s forwards;
+}
+.logo{
+ font-size:46px;font-weight:bold;letter-spacing:7px;
+ text-shadow:0 0 12px #39ff70,0 0 35px #00ff55;
+ animation:glow 1.2s infinite alternate
+}
+.introline{margin-top:20px;font-family:monospace;letter-spacing:3px}
+.bar{width:250px;height:4px;background:#12351b;margin-top:25px;overflow:hidden}
+.bar:after{
+ content:"";display:block;width:0;height:100%;
+ background:#39ff70;box-shadow:0 0 15px #39ff70;
+ animation:load 3s ease forwards
+}
+@keyframes glow{to{opacity:.55;transform:scale(1.05)}}
+@keyframes load{to{width:100%}}
+@keyframes fadeOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+#menu{
+ width:92%;max-width:540px;padding:25px;text-align:center;
+ background:rgba(0,10,3,.9);border:1px solid #168b3a;
+ border-radius:12px;box-shadow:0 0 25px #00ff3030;
+ opacity:0;animation:appear 1s ease 5s forwards;
+}
+@keyframes appear{to{opacity:1}}
+.topline{font:11px monospace;color:#70bd83;letter-spacing:2px;margin-bottom:12px}
+h1{margin:5px 0;font-size:30px;letter-spacing:3px;text-shadow:0 0 15px #39ff70}
+.subtitle{font:13px monospace;color:#8bca9a;margin:12px 0 22px}
+.status{
+ display:flex;justify-content:space-between;
+ border-top:1px solid #164d27;border-bottom:1px solid #164d27;
+ padding:10px 2px;margin-bottom:18px;font:11px monospace;color:#9bd9a8;
+}
+.status span:last-child{color:#39ff70}
+button{
+ display:block;width:100%;padding:15px;margin:11px 0;
+ background:linear-gradient(90deg,#002b0c,#06451b,#002b0c);
+ color:#55ff80;border:1px solid #248e43;border-radius:6px;
+ font-size:15px;font-weight:bold;letter-spacing:1px;
+}
+button:active{background:#39ff70;color:#001a07;transform:scale(.98)}
+button:disabled{opacity:.5}
+#console{
+ display:none;background:#000;color:#39ff70;padding:16px;
+ text-align:left;height:250px;overflow:auto;
+ font:12px/1.7 monospace;border:1px solid #248e43;
+ border-radius:5px;white-space:pre-wrap;
+}
+#progress-wrap{display:none;margin-top:12px;background:#12351b;height:5px}
+#progress{width:0;height:100%;background:#39ff70;box-shadow:0 0 10px #39ff70}
+
+/* Notificare cu poza mica in stanga */
+#notification{
+ display:none;position:fixed;top:22%;left:1%;width:98%;
+ max-width:700px;min-height:85px;background:rgba(245,245,250,.96);
+ color:#444;padding:12px 16px;
+ align-items:center;justify-content:flex-start;gap:12px;
+ box-shadow:0 3px 14px #0005;border-radius:3px;z-index:30;
+}
+#notification.show{display:flex;animation:notificationIn .6s ease-out forwards}
+#notification.hide{animation:notificationOut .6s ease-in forwards}
+@keyframes notificationIn{
+ from{opacity:0;transform:translateX(-110%)}
+ to{opacity:1;transform:translateX(0)}
+}
+@keyframes notificationOut{
+ from{opacity:1;transform:translateX(0)}
+ to{opacity:0;transform:translateX(-110%)}
+}
+.notification-icon{
+ width:45px;height:45px;object-fit:cover;
+ flex:0 0 45px;border-radius:4px;
+}
+#message{font-size:22px;font-weight:bold;line-height:1.25}
+#message small{
+ display:block;margin-top:7px;font-size:14px;font-weight:bold;
+ letter-spacing:1px;color:#777;
+}
+.credit{
+ position:fixed;bottom:15px;width:100%;text-align:center;
+ font:12px monospace;letter-spacing:3px;color:#39ff70;
+ text-shadow:0 0 8px #39ff70;
+}
+</style>
+</head>
+<body>
+
+<div id="intro">
+ <div class="logo">GOLDHEN</div>
+ <div class="introline">INITIALIZING SYSTEM...</div>
+ <div class="bar"></div>
+</div>
+
+<div id="menu">
+ <div class="topline">PLAYSTATION 4 • SYSTEM INTERFACE</div>
+ <h1>GOLDHEN LOADER</h1>
+ <div class="subtitle">SELECT YOUR FIRMWARE</div>
+
+ <div class="status">
+  <span>SYSTEM STATUS</span>
+  <span>READY</span>
+ </div>
+
+ <button onclick="loadDemo('14.04')">FIRMWARE 14.04</button>
+ <button onclick="loadDemo('14.02')">FIRMWARE 14.02</button>
+ <button onclick="loadDemo('14.00')">FIRMWARE 14.00</button>
+ <button onclick="loadDemo('14.04')">LOAD JAILBREAK PS4</button>
+
+ <div id="console"></div>
+ <div id="progress-wrap"><div id="progress"></div></div>
+</div>
+
+<div class="credit">CODED BY SISTRo</div>
+
+<div id="notification">
+ <img class="notification-icon" src="goldhen-icon.jpg" alt="PlayStation">
+ <div id="message">
+  GoldHEN v2.4b18.7 loaded!
+  <small>CODED BY SISTRo</small>
+ </div>
+</div>
+
+<script>
+function loadDemo(firmware){
+ const menu=document.getElementById('menu');
+ const box=document.getElementById('console');
+ const notification=document.getElementById('notification');
+ const progressWrap=document.getElementById('progress-wrap');
+ const progress=document.getElementById('progress');
+
+ notification.classList.remove('show','hide');
+ notification.style.display='none';
+ box.style.display='block';
+ box.textContent='';
+ progressWrap.style.display='block';
+ progress.style.width='0%';
+
+ menu.querySelectorAll('button').forEach(button=>{
+  button.disabled=true;
+ });
+
+ const lines=[
+  '[SYSTEM] GoldHEN Loader v2.4',
+  '[INFO] Firmware target: '+firmware,
+  '[SYSTEM] Initializing environment...',
+  '[CHECK] System interface ready',
+  '[CHECK] Firmware profile loaded',
+  '[INFO] Preparing module list...',
+  '[LOAD] Core interface module',
+  '[LOAD] System services module',
+  '[LOAD] Runtime environment',
+  '[CHECK] Module integrity verified',
+  '[INFO] Applying configuration...',
+  '[INFO] Finalizing process...',
+  '[DONE] Process completed.'
+ ];
+
+ let i=0;
+
+ function next(){
+  if(i<lines.length){
+   box.textContent+=lines[i]+'\n';
+   box.scrollTop=box.scrollHeight;
+   progress.style.width=((i+1)/lines.length*100)+'%';
+   i++;
+   setTimeout(next,650);
+  }else{
+   setTimeout(()=>{
+    menu.style.display='none';
+    box.style.display='none';
+    progressWrap.style.display='none';
+    document.querySelector('.credit').style.display='none';
+
+    notification.style.display='flex';
+    notification.classList.add('show');
+
+    setTimeout(()=>{
+     notification.classList.remove('show');
+     notification.classList.add('hide');
+
+     setTimeout(()=>{
+      notification.classList.remove('hide');
+      notification.style.display='none';
+     },600);
+    },2000);
+   },700);
+  }
+ }
+ next();
+}
+</script>
+</body>
+</html>
